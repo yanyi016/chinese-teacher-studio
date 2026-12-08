@@ -108,6 +108,28 @@
           '<input type="text" id="t1-add-word" placeholder="快速新增補充生詞（如：高鐵、悠遊卡）">' +
           '<button type="button" class="btn btn-soft btn-sm" id="t1-add-btn" style="white-space:nowrap">＋ 加入生詞</button>' +
         '</div>' +
+        '<div id="t1-prompt-bar"></div>' +
+        '<details class="adv-drawer">' +
+          '<summary>進階簡報設定（母語背景、教學法、平台格式） ▾</summary>' +
+          '<div class="row-2">' +
+            '<div><label class="field-label">學習者母語</label><select id="t1-l1">' +
+              ['跨國混班（英語輔助）', '日語母語者', '韓語母語者', '越南語母語者', '純華語直接法'].map(function (o) {
+                return '<option' + (state.l1 === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">教學取向</label><select id="t1-method">' +
+              ['情境導入＋詞彙搭配', '構詞語素拆解（以舊帶新）', '任務型問答導入'].map(function (o) {
+                return '<option' + (state.method === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+          '</div>' +
+          '<label class="field-label">目標簡報格式</label>' +
+          '<select id="t1-format">' +
+            ['Gamma.app 逐頁簡報大綱', 'Canva / Google Slides 逐頁文案', 'PowerPoint 投影片結構'].map(function (o) {
+              return '<option' + (state.format === o ? ' selected' : '') + '>' + o + '</option>';
+            }).join('') +
+          '</select>' +
+        '</details>' +
       '</div>' +
 
       '<div class="teach-stage">' +
@@ -150,31 +172,6 @@
           (state.oovTip ? '<div class="oov-tooltip">' + state.oovTip + '</div>' : '') +
           '<button type="button" class="speak-pill speak-pill-white" id="t1-speak-ex" style="margin-top:6px">🔊 朗讀例句</button>' +
         '</div>' +
-      '</div>' +
-
-      '<div class="card">' +
-        '<div id="t1-prompt-bar"></div>' +
-        '<details class="adv-drawer">' +
-          '<summary>進階簡報設定（母語背景、教學法、平台格式） ▾</summary>' +
-          '<div class="row-2">' +
-            '<div><label class="field-label">學習者母語</label><select id="t1-l1">' +
-              ['跨國混班（英語輔助）', '日語母語者', '韓語母語者', '越南語母語者', '純華語直接法'].map(function (o) {
-                return '<option' + (state.l1 === o ? ' selected' : '') + '>' + o + '</option>';
-              }).join('') +
-            '</select></div>' +
-            '<div><label class="field-label">教學取向</label><select id="t1-method">' +
-              ['情境導入＋詞彙搭配', '構詞語素拆解（以舊帶新）', '任務型問答導入'].map(function (o) {
-                return '<option' + (state.method === o ? ' selected' : '') + '>' + o + '</option>';
-              }).join('') +
-            '</select></div>' +
-          '</div>' +
-          '<label class="field-label">目標簡報格式</label>' +
-          '<select id="t1-format">' +
-            ['Gamma.app 逐頁簡報大綱', 'Canva / Google Slides 逐頁文案', 'PowerPoint 投影片結構'].map(function (o) {
-              return '<option' + (state.format === o ? ' selected' : '') + '>' + o + '</option>';
-            }).join('') +
-          '</select>' +
-        '</details>' +
       '</div>';
 
     bindEvents(picked, cur);

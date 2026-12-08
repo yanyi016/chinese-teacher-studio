@@ -109,6 +109,8 @@
           '</div>' +
         '</div>' +
 
+        '<div id="t8-prompt-bar" class="no-print"></div>' +
+
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">' +
           '<strong style="color:var(--primary-dark)">《' + YJ.escapeHtml(lesson.title) + '》隨堂克漏字' + (state.printKey ? '（解答卷）' : '') + '</strong>' +
           '<span class="small muted">詞庫：' + YJ.escapeHtml(wordBank.join(' ／ ')) + '</span>' +
@@ -116,8 +118,6 @@
 
         '<div class="cloze-body" id="t8-body">' + bodyHtml + '</div>' +
         '<div id="t8-grade-out" style="margin-top:10px"></div>' +
-
-        '<div id="t8-prompt-bar" class="no-print"></div>' +
 
         '<details class="adv-drawer no-print">' +
           '<summary>🌏 課文延伸跨文化角色扮演任務 ▾</summary>' +

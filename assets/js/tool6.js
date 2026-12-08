@@ -86,6 +86,7 @@
             '<button type="button" class="btn btn-primary btn-sm" id="t6-custom-go">查詢</button>' +
           '</div>' +
         '</div>' +
+        '<div id="t6-prompt-bar"></div>' +
       '</div>' +
 
       '<div class="teach-stage no-print">' +
@@ -186,7 +187,7 @@
       renderSheet(document.getElementById('t6-sheet-chars').value);
       setTimeout(function () { window.print(); }, 100);
     });
-    YJ.registerPrompt('漢字字源故事與聯想記憶 AI 提示詞', getPromptText);
+    YJ.renderPromptActionBar('t6-prompt-bar', '漢字字源故事與聯想記憶 AI 提示詞', getPromptText);
   }
 
   document.addEventListener('DOMContentLoaded', function () {

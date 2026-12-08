@@ -244,17 +244,6 @@
           '<div><label class="field-label" style="margin-top:0">目標生詞</label><input type="text" id="t3-word" value="' + YJ.escapeHtml(state.word) + '"></div>' +
           '<div><label class="field-label" style="margin-top:0">生活情境畫面描述</label><input type="text" id="t3-scene" value="' + YJ.escapeHtml(state.scene) + '"></div>' +
         '</div>' +
-      '</div>' +
-
-      '<div class="teach-stage-single">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">' +
-          '<h2 style="margin:0;font-size:19px">🎨 示意視覺預覽</h2>' +
-          (svgItem ? '<button type="button" class="speak-pill" id="t3-png-btn">⬇️ 存成 PNG 圖片</button>' : '') +
-        '</div>' +
-        previewHtml +
-      '</div>' +
-
-      '<div class="card">' +
         '<div id="t3-prompt-bar"></div>' +
         '<details class="adv-drawer">' +
           '<summary>進階設定（畫面比例與生成工具） ▾</summary>' +
@@ -267,6 +256,14 @@
             '</select></div>' +
           '</div>' +
         '</details>' +
+      '</div>' +
+
+      '<div class="teach-stage-single">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">' +
+          '<h2 style="margin:0;font-size:19px">🎨 示意視覺預覽</h2>' +
+          (svgItem ? '<button type="button" class="speak-pill" id="t3-png-btn">⬇️ 存成 PNG 圖片</button>' : '') +
+        '</div>' +
+        previewHtml +
       '</div>';
 
     bindEvents();

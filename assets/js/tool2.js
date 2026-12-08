@@ -100,27 +100,6 @@
             '<input type="text" id="t2-example" value="' + YJ.escapeHtml(state.customExample) + '">' +
           '</div>' +
         '</div>' +
-      '</div>' +
-
-      '<div class="teach-stage-single">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">' +
-          '<h2 style="margin:0;font-size:22px">🧩 ' + YJ.escapeHtml(gp.name) + '</h2>' +
-          '<button type="button" class="speak-pill" id="t2-speak-ex">🔊 朗讀示範例句</button>' +
-        '</div>' +
-        '<div style="background:#FFFFFF;color:var(--primary-dark);padding:12px 16px;border-radius:10px;font-weight:800;font-size:16px;margin-bottom:14px">' +
-          '結構公式：' + YJ.escapeHtml(gp.form) +
-        '</div>' +
-        '<div class="stage-detail">' +
-          '<p style="margin:0 0 8px"><strong>💡 語意與語用：</strong>' + YJ.escapeHtml(gp.meaning + ' ' + gp.pragmatics) + '</p>' +
-          '<p style="margin:8px 0"><strong>📖 情境例句：</strong><span style="color:#FDE047;font-size:16.5px;font-weight:700">' + YJ.escapeHtml(state.customExample) + '</span></p>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">' +
-            '<div style="background:rgba(225,29,72,0.25);padding:10px 12px;border-radius:8px;font-size:13.5px"><strong>✕ 常見偏誤：</strong><br>' + YJ.escapeHtml(gp.commonError) + '</div>' +
-            '<div style="background:rgba(5,150,105,0.28);padding:10px 12px;border-radius:8px;font-size:13.5px"><strong>✓ 教學提醒：</strong><br>' + YJ.escapeHtml(gp.correction) + '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="card">' +
         '<div id="t2-prompt-bar"></div>' +
         '<details class="adv-drawer">' +
           '<summary>進階簡報設定（教學法、L1 偏誤對象、簡報格式） ▾</summary>' +
@@ -145,6 +124,24 @@
             }).join('') +
           '</select>' +
         '</details>' +
+      '</div>' +
+
+      '<div class="teach-stage-single">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">' +
+          '<h2 style="margin:0;font-size:22px">🧩 ' + YJ.escapeHtml(gp.name) + '</h2>' +
+          '<button type="button" class="speak-pill" id="t2-speak-ex">🔊 朗讀示範例句</button>' +
+        '</div>' +
+        '<div style="background:#FFFFFF;color:var(--primary-dark);padding:12px 16px;border-radius:10px;font-weight:800;font-size:16px;margin-bottom:14px">' +
+          '結構公式：' + YJ.escapeHtml(gp.form) +
+        '</div>' +
+        '<div class="stage-detail">' +
+          '<p style="margin:0 0 8px"><strong>💡 語意與語用：</strong>' + YJ.escapeHtml(gp.meaning + ' ' + gp.pragmatics) + '</p>' +
+          '<p style="margin:8px 0"><strong>📖 情境例句：</strong><span style="color:#FDE047;font-size:16.5px;font-weight:700">' + YJ.escapeHtml(state.customExample) + '</span></p>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">' +
+            '<div style="background:rgba(225,29,72,0.25);padding:10px 12px;border-radius:8px;font-size:13.5px"><strong>✕ 常見偏誤：</strong><br>' + YJ.escapeHtml(gp.commonError) + '</div>' +
+            '<div style="background:rgba(5,150,105,0.28);padding:10px 12px;border-radius:8px;font-size:13.5px"><strong>✓ 教學提醒：</strong><br>' + YJ.escapeHtml(gp.correction) + '</div>' +
+          '</div>' +
+        '</div>' +
       '</div>';
 
     bindEvents();

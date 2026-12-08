@@ -160,8 +160,6 @@
         '</details>' +
       '</div>' +
 
-      '<div id="t7-sentences-wrap">' + rowsHtml + '</div>' +
-
       '<div class="card">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">' +
           '<h2 class="card-title">🩺 L1 發音偏誤診斷顧問</h2>' +
@@ -174,7 +172,9 @@
         '<p class="small" style="margin:4px 0"><strong>聲調提醒：</strong>' + YJ.escapeHtml(l1Obj.tip) + '</p>' +
         '<p class="small muted" style="margin:0"><strong>命中音素難點：</strong>' + (traps.length ? traps.map(function (t) { return t.label; }).join('；') : '無特別艱難音素') + '</p>' +
         '<div id="t7-prompt-bar"></div>' +
-      '</div>';
+      '</div>' +
+
+      '<div id="t7-sentences-wrap">' + rowsHtml + '</div>';
 
     bindEvents(sentences, getPromptText);
     updateReadAllBtn();

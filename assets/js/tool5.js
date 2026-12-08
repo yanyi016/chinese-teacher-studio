@@ -160,9 +160,9 @@
           '</div>' +
         '</div>' +
 
-        '<div id="t5-sheets-wrap">' + renderSheetsHtml() + '</div>' +
-
         '<div id="t5-prompt-bar" class="no-print"></div>' +
+
+        '<div id="t5-sheets-wrap">' + renderSheetsHtml() + '</div>' +
 
         '<details class="adv-drawer no-print" id="t5-editor-drawer"' + (state.editorOpen ? ' open' : '') + '>' +
           '<summary>✏️ 自訂編輯表格內容（增刪行列） ▾</summary>' +

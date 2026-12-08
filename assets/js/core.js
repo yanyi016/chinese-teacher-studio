@@ -653,50 +653,30 @@
     activePromptConfig.getPrompt = typeof getPromptFn === 'function' ? getPromptFn : null;
     if (typeof document === 'undefined' || !activePromptConfig.getPrompt) return;
 
-    var hdrActions = document.querySelector('.page-header > div:last-child');
-    if (hdrActions && !document.getElementById('yj-hdr-prompt-open')) {
-      var openBtn = document.createElement('button');
-      openBtn.type = 'button';
-      openBtn.className = 'btn btn-sm btn-amber';
-      openBtn.id = 'yj-hdr-prompt-open';
-      openBtn.textContent = '✨ AI 提示詞';
-      openBtn.addEventListener('click', function () {
+    if (!document.getElementById('yj-floating-prompt')) {
+      var wrap = document.createElement('div');
+      wrap.innerHTML = '' +
+        '<div class="floating-prompt-dock no-print" id="yj-floating-prompt" role="region" aria-label="AI 提示詞快捷列">' +
+          '<button type="button" class="fp-main" id="yj-fp-open">✨ 生成 AI 提示詞</button>' +
+          '<span class="fp-sep" aria-hidden="true"></span>' +
+          '<button type="button" class="fp-copy" id="yj-fp-copy" title="一鍵複製 AI 提示詞">📋 複製</button>' +
+        '</div>';
+      document.body.appendChild(wrap.firstChild);
+
+      document.getElementById('yj-fp-open').addEventListener('click', function () {
         if (activePromptConfig.getPrompt) {
           openPromptModal(activePromptConfig.title, activePromptConfig.getPrompt());
         }
       });
 
-      var copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'btn btn-sm btn-soft';
-      copyBtn.id = 'yj-hdr-prompt-copy';
-      copyBtn.title = '一鍵複製 AI 提示詞';
-      copyBtn.textContent = '📋 複製提示詞';
-      copyBtn.addEventListener('click', function () {
+      var fpCopyBtn = document.getElementById('yj-fp-copy');
+      fpCopyBtn.addEventListener('click', function () {
         if (!activePromptConfig.getPrompt) return;
         copyText(activePromptConfig.getPrompt(), 'AI 提示詞').then(function () {
-          copyBtn.textContent = '✓ 已複製';
-          setTimeout(function () { copyBtn.textContent = '📋 複製提示詞'; }, 1500);
+          fpCopyBtn.textContent = '✓ 已複製';
+          setTimeout(function () { fpCopyBtn.textContent = '📋 複製'; }, 1500);
         });
       });
-
-      hdrActions.insertBefore(copyBtn, hdrActions.firstChild);
-      hdrActions.insertBefore(openBtn, copyBtn);
-    }
-
-    var navActions = document.querySelector('.site-nav .nav-actions');
-    if (navActions && !document.getElementById('yj-nav-prompt-btn')) {
-      var stickyBtn = document.createElement('button');
-      stickyBtn.type = 'button';
-      stickyBtn.className = 'btn btn-sm btn-amber nav-prompt-sticky';
-      stickyBtn.id = 'yj-nav-prompt-btn';
-      stickyBtn.textContent = '✨ AI 提示詞';
-      stickyBtn.addEventListener('click', function () {
-        if (activePromptConfig.getPrompt) {
-          openPromptModal(activePromptConfig.title, activePromptConfig.getPrompt());
-        }
-      });
-      navActions.insertBefore(stickyBtn, navActions.firstChild);
     }
   }
 
@@ -770,7 +750,7 @@
     registerPrompt(title, getPromptFn);
     var el = typeof containerOrId === 'string' ? document.getElementById(containerOrId) : containerOrId;
     if (!el) return;
-    el.className = 'action-bar';
+    el.className = 'action-bar prompt-strip';
     el.innerHTML = '' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
         '<button type="button" class="btn btn-primary" data-act="open-pm">✨ 檢視 AI 提示詞</button>' +
@@ -922,8 +902,6 @@
     if (pillName) pillName.textContent = st.title;
   }
 
-  var scrollNavBound = false;
-
   function initShell(activeToolId, onLessonChange) {
     if (typeof document === 'undefined') return;
     initVisualPolish();
@@ -971,15 +949,6 @@
         drop.classList.toggle('open');
       });
       document.addEventListener('click', function () { drop.classList.remove('open'); });
-
-      if (!scrollNavBound && typeof window !== 'undefined') {
-        scrollNavBound = true;
-        var syncScrolled = function () {
-          navEl.classList.toggle('scrolled', window.scrollY > 130);
-        };
-        window.addEventListener('scroll', syncScrolled, { passive: true });
-        syncScrolled();
-      }
     }
 
     if (!document.getElementById('yj-lesson-modal')) {
@@ -1024,7 +993,7 @@
     var foot = document.getElementById('yj-site-footer');
     if (foot) {
       foot.className = 'site-footer';
-      foot.textContent = '語境工坊 · AI 輔助華語文數位教學備課系統';
+      foot.textContent = '語境工坊 · Chinese Teacher Studio｜華語教師 AI 備課工作室';
     }
     updateNavAndSyncBar();
   }
