@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOOL 04｜教材比對資料庫與 TBCL 分析 · 語境工坊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header id="yj-site-nav"></header>
+  <main class="container">
+    <div class="main-sheet">
+      <section class="page-header">
+        <div>
+          <span class="page-kicker">TOOL 04 · 教材比對資料庫</span>
+          <h1>教材比對與 TBCL 國教院分級分析儀</h1>
+          <p>即時將課文逐詞標示國教院 TBCL 1–7 級與超綱詞，點擊任意詞彙即可查閱教材冊別與教育部辭典。</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm btn-soft" id="t4-random-btn">🎲 隨機換課文</button>
+          <a class="btn btn-sm" target="_blank" rel="noopener" href="https://coct.naer.edu.tw/TBCL/">國教院 TBCL ↗</a>
+          <a class="btn btn-sm btn-primary" href="index.html">← 返回首頁</a>
+        </div>
+      </section>
+      <div id="t4-root"></div>
+    </div>
+  </main>
+  <footer id="yj-site-footer"></footer>
+
+  <script src="assets/js/tbcl-data.js"></script>
+  <script src="assets/js/lessons-data.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/tool4.js"></script>
+</body>
+</html>

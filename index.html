@@ -1,0 +1,162 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>語境工坊｜互動式 AI 華語備課工具箱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header id="yj-site-nav"></header>
+
+  <section class="home-hero">
+    <div class="hero-badge">TCSL 華語文數位教學實作系統</div>
+    <h1>互動式 AI 華語備課工具箱</h1>
+    <p>整合 5 篇生活情境課文與任意自訂文本，一鍵同步至 8 款開箱即用的互動教學與 AI 提示詞工具，讓每次備課都精準又省力。</p>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn btn-amber" id="home-edit-btn">✏️ 貼上自己的課文</button>
+      <button type="button" class="btn" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.45)" id="home-rand-btn">🎲 隨機換示範課文</button>
+    </div>
+  </section>
+
+  <main class="container home-container">
+    <div class="main-sheet">
+      <!-- 課文快速預覽折疊盒 -->
+      <div class="lesson-card">
+        <div class="lesson-header" id="lesson-toggle-hdr">
+          <div>
+            <strong style="font-size:1.08rem;color:#1E3A8A" id="home-lesson-heading">📖 目前教學基準課文：載入中...</strong>
+            <span class="muted small" style="margin-left:8px" id="home-lesson-meta">（點擊展開／收合課文對話、生詞與語法點）</span>
+          </div>
+          <span style="color:#2563EB;font-weight:800;font-size:13.5px" id="lesson-toggle-lbl">▼ 檢視教材內容</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px" id="home-preset-btns"></div>
+
+        <div class="lesson-content" id="lessonBody">
+          <div style="background:#F8FAFC;padding:15px;border-radius:12px;font-size:0.95rem;border:1px solid #E2E8F0">
+            <strong>【課文對話】</strong>
+            <div id="home-dialog-body" style="margin-top:6px;white-space:pre-line"></div>
+          </div>
+          <div style="background:#EFF6FF;padding:15px;border-radius:12px;font-size:0.95rem;border:1px solid #DBEAFE">
+            <strong>【目標生詞】</strong>
+            <div id="home-vocab-body" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px"></div>
+            <strong>【偵測核心語法】</strong>
+            <div id="home-grammar-body" style="margin-top:6px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 基礎必備 5 項工具 -->
+      <div class="section-title">
+        <span class="section-tag">基礎必備 5 項</span>
+        <span>課堂教學核心互動與提示詞工具</span>
+      </div>
+      <div class="grid" id="basic-tools-grid"></div>
+
+      <!-- 進階決勝 3 項工具 -->
+      <div class="section-title">
+        <span class="section-tag adv">進階決勝 3 項</span>
+        <span>針對 L2 學習者痛點自主開發工具</span>
+      </div>
+      <div class="grid" id="adv-tools-grid"></div>
+    </div>
+  </main>
+
+  <footer id="yj-site-footer"></footer>
+
+  <script src="assets/js/tbcl-data.js"></script>
+  <script src="assets/js/lessons-data.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script>
+    (function () {
+      var CARDS = [
+        { file: 'tool1.html', icon: '📊', code: 'TOOL 01', accent: '#2563EB', soft: '#DBEAFE', title: '生詞簡報提示詞與閃卡舞台', desc: '互動 3D 翻轉閃卡、自動標記解釋中的「超綱詞」並提供替換提醒，彈窗一鍵複製 AI 簡報提示詞。', adv: false },
+        { file: 'tool2.html', icon: '🧩', code: 'TOOL 02', accent: '#7C3AED', soft: '#EDE9FE', title: '語法簡報提示詞與偏誤對比', desc: '自動抓出課文語法點，整合結構公式、語用情境與 L2 常見偏誤對比預覽，彈窗複製提示詞。', adv: false },
+        { file: 'tool3.html', icon: '🎨', code: 'TOOL 03', accent: '#E11D48', soft: '#FFE4E6', title: '生詞示意表徵圖／影片生成器', desc: '針對抽象詞彙提供原創向量圖卡與 PNG 匯出，並產出防亂碼漢字的 AI 生圖與動態分鏡提示詞。', adv: false },
+        { file: 'tool4.html', icon: '📚', code: 'TOOL 04', accent: '#0284C7', soft: '#E0F2FE', title: '教材比對資料庫與 TBCL 分析', desc: '即時逐詞標示國教院 TBCL 1–7 級與超綱詞，點擊詞塊即顯示等級、冊別與教育部辭典查詢。', adv: false },
+        { file: 'tool5.html', icon: '🗣️', code: 'TOOL 05', accent: '#059669', soft: '#D1FAE5', title: 'Information Gap 資訊差工作單', desc: '自動拆分互補 Student A / Student B 資訊卡與提問提示，支援視角切換與一鍵列印 A4 裁切單。', adv: false },
+        { file: 'tool6.html', icon: '🖌️', code: '進階自創 A', accent: '#D97706', soft: '#FEF3C7', title: '漢字拆解、筆順動畫與習字帖', desc: '解決筆順混亂與形近字混淆痛點，提供互動筆順手寫測驗、字理拆解與 A4 田字格描紅列印。', adv: true },
+        { file: 'tool7.html', icon: '🎵', code: '進階自創 B', accent: '#0D9488', soft: '#CCFBF1', title: '聲調軌跡、變調偵測與全文朗讀', desc: '搭載自然神經語音支援一次朗讀整篇課文，繪製五度音高曲線並自動標註三聲與「一／不」變調。', adv: true },
+        { file: 'tool8.html', icon: '📝', code: '進階自創 C', accent: '#4F46E5', soft: '#E0E7FF', title: '一鍵克漏字出題與分級閱讀', desc: '將任意課文轉成可線上作答批改與列印的克漏字聽寫卷，並產出三軌分級閱讀改寫提示詞。', adv: true }
+      ];
+
+      function renderCards() {
+        var make = function (c) {
+          return '<a href="' + c.file + '" class="tool-card" style="--accent:' + c.accent + ';--soft:' + c.soft + '">' +
+            '<div>' +
+              '<div class="card-top"><div class="icon-box">' + c.icon + '</div><span class="num-tag">' + c.code + '</span></div>' +
+              '<h3>' + YJ.escapeHtml(c.title) + '</h3>' +
+              '<p>' + YJ.escapeHtml(c.desc) + '</p>' +
+            '</div>' +
+            '<div class="enter-link">點此開啟互動工具 →</div>' +
+          '</a>';
+        };
+        document.getElementById('basic-tools-grid').innerHTML = CARDS.filter(function (x) { return !x.adv; }).map(make).join('');
+        document.getElementById('adv-tools-grid').innerHTML = CARDS.filter(function (x) { return x.adv; }).map(make).join('');
+      }
+
+      function renderLessonSummary() {
+        var lesson = YJ.getActiveLessonDetail();
+        var stats = YJ.analyzeText(lesson.text, lesson.targetLevel);
+        var gram = YJ.detectGrammar(lesson.text);
+        var vocabList = (lesson.vocab && lesson.vocab.length) ? lesson.vocab : stats.suggestedVocab;
+
+        document.getElementById('home-lesson-heading').textContent = '📖 目前教學基準課文：〈' + lesson.title + '〉';
+        document.getElementById('home-lesson-meta').textContent = '（共 ' + stats.cjkChars + ' 字 · TBCL 第 ' + lesson.targetLevel + ' 級 · 點擊展開／收合）';
+        document.getElementById('home-dialog-body').textContent = lesson.text;
+        document.getElementById('home-vocab-body').innerHTML = vocabList.slice(0, 18).map(function (v) {
+          return '<span class="tbcl-badge">' + YJ.escapeHtml(v.word) + '</span>';
+        }).join('');
+        document.getElementById('home-grammar-body').innerHTML = gram.matched.length
+          ? gram.matched.map(function (g, i) { return '<div>' + (i + 1) + '. <strong>' + YJ.escapeHtml(g.name) + '</strong></div>'; }).join('')
+          : '<span class="muted small">可於 Tool 02 自選 26 項語法結構</span>';
+
+        var lessons = window.YJ_LESSONS || {};
+        document.getElementById('home-preset-btns').innerHTML = Object.keys(lessons).map(function (id) {
+          var active = lesson.mode === 'preset' && lesson.presetId === id;
+          return '<button type="button" class="nav-chip' + (active ? ' active' : '') + '" data-home-preset="' + id + '">' +
+            YJ.escapeHtml(lessons[id].title.split('（')[0]) +
+          '</button>';
+        }).join('');
+
+        document.querySelectorAll('[data-home-preset]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            YJ.loadPresetLesson(b.getAttribute('data-home-preset'));
+            YJ.updateNavAndSyncBar();
+            renderLessonSummary();
+            YJ.showToast('已切換課文', 'ok');
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        YJ.initShell('index', renderLessonSummary);
+        renderCards();
+        renderLessonSummary();
+
+        document.getElementById('lesson-toggle-hdr').addEventListener('click', function () {
+          var body = document.getElementById('lessonBody');
+          body.classList.toggle('show');
+          document.getElementById('lesson-toggle-lbl').textContent = body.classList.contains('show') ? '▲ 收合教材內容' : '▼ 檢視教材內容';
+        });
+
+        document.getElementById('home-edit-btn').addEventListener('click', YJ.openLessonModal);
+        document.getElementById('home-rand-btn').addEventListener('click', function () {
+          var ids = Object.keys(window.YJ_LESSONS || {});
+          var pick = YJ.pickRandom(ids, YJ.getLessonState().presetId);
+          if (pick) {
+            YJ.loadPresetLesson(pick);
+            YJ.updateNavAndSyncBar();
+            renderLessonSummary();
+            YJ.showToast('已隨機切換示範課文', 'ok');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
