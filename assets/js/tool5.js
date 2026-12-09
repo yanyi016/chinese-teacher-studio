@@ -38,7 +38,10 @@
     maskPattern: [],
     viewMode: 'BOTH',
     tplIdx: -1,
-    editorOpen: false
+    editorOpen: false,
+    grouping: '雙人配對（Student A / Student B 互補）',
+    scaffold: '提供完整提問句型＋澄清策略（初級友善）',
+    taskGoal: '補齊資訊表格＋最後口頭彙報 3 句總結'
   };
 
   function generateMask(rows, cols) {
@@ -81,11 +84,36 @@
 
   function buildPrompt() {
     var lesson = YJ.getActiveLessonDetail();
+    var tableLines = [state.headers.join(' | ')].concat(state.rows.map(function (r) { return r.join(' | '); })).join('\n');
     return [
-      '請根據課文《' + lesson.title + '》（TBCL 第 ' + lesson.targetLevel + ' 級）設計一套可直接列印的 Information Gap（資訊差）雙人任務：',
-      '1. 輸出 Student A 與 Student B 兩張互補表格（空格不重疊）。',
-      '2. 為雙方各提供 3 句必開口的提問句型與澄清策略（如「請再說一次」）。',
-      '3. 詞彙不超過 TBCL 第 ' + lesson.targetLevel + ' 級，使用臺灣繁體中文。'
+      '你是一位專精任務型語言教學（TBLT）與交際式口語練習設計的臺灣華語（TCSL）教案設計師。',
+      '',
+      '【資訊差任務基本設定】',
+      '- 基準課文：《' + lesson.title + '》（學生基準：**TBCL 第 ' + lesson.targetLevel + ' 級**）',
+      '- 任務主題：' + state.title,
+      '- 交際情境：' + state.scenario,
+      '- 分組進行模式：' + state.grouping,
+      '- 語言提問支架：' + state.scaffold,
+      '- 任務終點產出：' + state.taskGoal,
+      '',
+      '【目前預設表格與教學內容（請以此為核心素材改編或擴充）】',
+      '"""',
+      tableLines,
+      '建議提問：' + state.askHints.join(' ／ '),
+      '"""',
+      '',
+      '【預期產出結構（請設計成可直接列印分發的 A4 雙面教學單）】',
+      '1. **Student A 與 Student B 兩份互補資訊卡**：',
+      '- 嚴格遵循資訊差原則：雙方空格完全互補不重疊，且每個空格旁附【必開口提問欄位提示】，確保學生無法「直接互看答案」或只用單字回答。',
+      '- 每位學生卡額外設計 1 項「待對方反問的追問線索」，促進真正雙向溝通。',
+      '2. **分層口語句型支架與澄清策略**：',
+      '- 依「' + state.scaffold + '」規格，提供 4 句「主動提問句型」、3 句「完整回答句型」，以及 3 句真實溝通修復語（如「不好意思，請問你可以再說一次嗎？」「是〇〇還是〇〇？」）。',
+      '3. **教師 12 分鐘課堂帶領步驟（Step-by-step）**：',
+      '- 包含：規則示範 2 分鐘 → 學生背對背（或桌面立牌隔開）進行資訊交換 6 分鐘 → 任務後「' + state.taskGoal + '」口頭分享 4 分鐘。',
+      '4. **教師解答核對總表（Answer Key）與延伸變化題**：列出雙方完整對照答案與 2 句進階跨情境遷移任務。',
+      '',
+      '【語言控管與規範】',
+      '- 全面使用**臺灣繁體中文**與臺灣日常生活用語，用詞嚴格控制在 **TBCL 第 ' + lesson.targetLevel + ' 級** 以內。'
     ].join('\n');
   }
 
@@ -103,9 +131,9 @@
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
         '<strong style="color:var(--primary-dark)">' + label + '</strong><span class="small muted">' + YJ.escapeHtml(state.title) + '</span>' +
       '</div>' +
-      '<table class="gap-table"><thead><tr>' +
+      '<div class="table-scroll"><table class="gap-table"><thead><tr>' +
         state.headers.map(function (h) { return '<th>' + YJ.escapeHtml(h) + '</th>'; }).join('') +
-      '</tr></thead><tbody>' + body + '</tbody></table>' +
+      '</tr></thead><tbody>' + body + '</tbody></table></div>' +
       '<div class="small muted">提問提示：' + YJ.escapeHtml(state.askHints.join(' ／ ')) + '</div>' +
     '</div>';
   }
@@ -135,14 +163,14 @@
 
     var editHeaders = state.headers.map(function (h, cIdx) {
       return '<th><div style="display:flex;align-items:center;gap:4px">' +
-        '<input type="text" data-h="' + cIdx + '" value="' + YJ.escapeHtml(h) + '" style="padding:4px 6px;margin:0;font-size:13px;font-weight:700">' +
+        '<input type="text" data-h="' + cIdx + '" value="' + YJ.escapeHtml(h) + '" style="padding:4px 6px;margin:0;font-size:13px;font-weight:700;min-width:86px">' +
         (canDelCol && cIdx >= 1 ? '<button type="button" class="btn btn-xs" data-del-col="' + cIdx + '" title="刪除此欄">✕</button>' : '') +
       '</div></th>';
     }).join('');
 
     var editRows = state.rows.map(function (r, rIdx) {
       return '<tr>' + r.map(function (c, cIdx) {
-        return '<td><input type="text" data-r="' + rIdx + '" data-c="' + cIdx + '" value="' + YJ.escapeHtml(c) + '" style="padding:4px 6px;margin:0;font-size:13px"></td>';
+        return '<td><input type="text" data-r="' + rIdx + '" data-c="' + cIdx + '" value="' + YJ.escapeHtml(c) + '" style="padding:4px 6px;margin:0;font-size:13px;min-width:86px"></td>';
       }).join('') + '<td><button type="button" class="btn btn-xs" data-del="' + rIdx + '">刪除</button></td></tr>';
     }).join('');
 
@@ -160,13 +188,11 @@
           '</div>' +
         '</div>' +
 
-        '<div id="t5-prompt-bar" class="no-print"></div>' +
-
         '<div id="t5-sheets-wrap">' + renderSheetsHtml() + '</div>' +
 
         '<details class="adv-drawer no-print" id="t5-editor-drawer"' + (state.editorOpen ? ' open' : '') + '>' +
           '<summary>✏️ 自訂編輯表格內容（增刪行列） ▾</summary>' +
-          '<div style="overflow-x:auto"><table class="gap-table"><thead><tr>' +
+          '<div class="table-scroll"><table class="gap-table"><thead><tr>' +
             editHeaders +
             '<th>操作</th></tr></thead><tbody>' + editRows + '</tbody></table></div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' +
@@ -174,6 +200,28 @@
             '<button type="button" class="btn btn-xs" id="t5-add-col">＋ 新增一欄</button>' +
           '</div>' +
         '</details>' +
+        '<details class="adv-drawer no-print">' +
+          '<summary>⚙️ 進階 AI 提示詞設定（分組模式、語言支架、任務目標） ▾</summary>' +
+          '<div class="row-2">' +
+            '<div><label class="field-label">分組與互動模式</label><select id="t5-grouping">' +
+              ['雙人配對（Student A / Student B 互補）', '三人小組輪流扮演（A / B / 紀錄員）', '全班走動尋寶訪問（Class Mingle）'].map(function (o) {
+                return '<option' + (state.grouping === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">口語提問支架</label><select id="t5-scaffold">' +
+              ['提供完整提問句型＋澄清策略（初級友善）', '僅提供關鍵疑問詞提示（鼓勵自主組句）', '高階情境條件談判與說服表達'].map(function (o) {
+                return '<option' + (state.scaffold === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+          '</div>' +
+          '<label class="field-label">任務終點產出目標</label>' +
+          '<select id="t5-goal">' +
+            ['補齊資訊表格＋最後口頭彙報 3 句總結', '選出最合適方案並說明理由（決策型任務）', '完成表格後立刻與隔壁組互換錄音複述'].map(function (o) {
+              return '<option' + (state.taskGoal === o ? ' selected' : '') + '>' + o + '</option>';
+            }).join('') +
+          '</select>' +
+        '</details>' +
+        '<div id="t5-prompt-slot"></div>' +
       '</div>';
 
     bindEvents();
@@ -267,7 +315,16 @@
       render();
     });
 
-    YJ.renderPromptActionBar('t5-prompt-bar', 'Information Gap 延伸活動 AI 提示詞', buildPrompt);
+    ['t5-grouping', 't5-scaffold', 't5-goal'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', function () {
+        state.grouping = document.getElementById('t5-grouping').value;
+        state.scaffold = document.getElementById('t5-scaffold').value;
+        state.taskGoal = document.getElementById('t5-goal').value;
+      });
+    });
+
+    YJ.registerPrompt('Information Gap 延伸活動 AI 提示詞', buildPrompt, 't5-prompt-slot');
   }
 
   document.addEventListener('DOMContentLoaded', function () {

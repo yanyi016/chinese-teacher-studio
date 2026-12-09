@@ -10,7 +10,10 @@
     inputMode: 'select', // select | type
     blankMap: {},
     answers: {},
-    printKey: false
+    printKey: false,
+    diffMode: '三軌並行（A1–A2 降階支架 / B1–B2 標準 / C1 思辨延伸）',
+    compType: '表層提取＋推論判斷＋開放思辨題（每軌 3 題）',
+    cultureDepth: '結合臺灣在地文化脈絡＋去刻板印象母國對比提問'
   };
 
   function buildBlanks(randomize) {
@@ -53,9 +56,37 @@
 
   function buildLevelPrompt() {
     var lesson = YJ.getActiveLessonDetail();
+    var ct = lesson.cultureTask || {
+      title: lesson.title + '｜跨文化討論',
+      roleA: '扮演主動發問與分享家鄉經驗的一方。',
+      roleB: '扮演回應並提供臺灣生活做法的一方。',
+      reflection: '這個情境與你的母國生活習慣有哪些異同？'
+    };
+    var blanks = Object.keys(state.blankMap).map(function (k) { return state.blankMap[k]; })
+      .filter(function (v, i, a) { return a.indexOf(v) === i; });
     return [
-      '請將下列課文《' + lesson.title + '》改寫成三種程度版本（A1–A2 降階支架版 / B1–B2 標準版 / C1 思辨版），保留核心人物與脈絡，使用臺灣繁體中文，並各設計 3 題閱讀理解題（附答案與文本依據句）：',
-      '"""\n' + lesson.text + '\n"""'
+      '你是一位專精差異化教學（Differentiated Instruction）與 PISA／ACTFL 閱讀理解命題的臺灣華語（TCSL）資深教材設計師。',
+      '',
+      '【單元與班級需求檔案】',
+      '- 基準課文：《' + lesson.title + '》（原始基準：**TBCL 第 ' + lesson.targetLevel + ' 級**）',
+      '- 本課重點核心詞彙：' + (blanks.length ? blanks.join('、') : '依課文關鍵詞彙'),
+      '- 分級改寫規格：' + state.diffMode,
+      '- 閱讀理解命題規格：' + state.compType,
+      '- 跨文化任務設計：' + state.cultureDepth,
+      '- 預載情境腳本：角色 A（' + ct.roleA + '） / 角色 B（' + ct.roleB + '） / 反思問題：' + ct.reflection,
+      '',
+      '【原始課文全文】',
+      '"""',
+      lesson.text,
+      '"""',
+      '',
+      '【請依序產出以下 4 個完整教學設計模組】',
+      '1. **差異化分級改寫文本**：依「' + state.diffMode + '」改寫原文，保留相同故事主軸與人物關係以便全班同堂討論；每軌須清楚標出【TBCL／CEFR 等級、預估字數、保留的核心目標詞（粗體標註）】，並嚴控每軌句長與詞彙難度。',
+      '2. **多層次閱讀理解題組（附命題解析）**：依「' + state.compType + '」設計各軌試題；每題最後須提供【標準答案＋課文依據句＋錯誤選項設計理由（為何能檢出閱讀誤解）】。',
+      '3. **20 分鐘同堂分層共讀引導流程（Jigsaw 拼圖法）**：說明同一教室內如何讓不同程度組別讀完後彼此交換資訊完成共同海報，讓初級生也有成就感。',
+      '4. **去刻板印象跨文化思辨提問階梯**：依「' + state.cultureDepth + '」設計 3 層提問（觀察事實 → 解讀文化價值觀 → 換位行動建議），避免單向評斷或文化標籤。',
+      '',
+      '【規範】全篇使用**臺灣繁體中文**與臺灣日常生活脈絡。'
     ].join('\n');
   }
 
@@ -109,8 +140,6 @@
           '</div>' +
         '</div>' +
 
-        '<div id="t8-prompt-bar" class="no-print"></div>' +
-
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">' +
           '<strong style="color:var(--primary-dark)">《' + YJ.escapeHtml(lesson.title) + '》隨堂克漏字' + (state.printKey ? '（解答卷）' : '') + '</strong>' +
           '<span class="small muted">詞庫：' + YJ.escapeHtml(wordBank.join(' ／ ')) + '</span>' +
@@ -127,6 +156,28 @@
           '</div>' +
           '<p class="small muted" style="margin:8px 0 0"><strong>反思提問：</strong>' + YJ.escapeHtml(ct.reflection) + '</p>' +
         '</details>' +
+        '<details class="adv-drawer no-print">' +
+          '<summary>⚙️ 進階分級閱讀與命題設定（差異化軌數、題型層次、跨文化深度） ▾</summary>' +
+          '<div class="row-2">' +
+            '<div><label class="field-label">差異化改寫規格</label><select id="t8-diff">' +
+              ['三軌並行（A1–A2 降階支架 / B1–B2 標準 / C1 思辨延伸）', '雙軌差異化（基礎減負版 vs 進階擴寫版）', '同級多體裁改寫（對話體 → 短篇故事 → 通訊軟體訊息）'].map(function (o) {
+                return '<option' + (state.diffMode === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">閱讀理解題型層次</label><select id="t8-comp">' +
+              ['表層提取＋推論判斷＋開放思辨題（每軌 3 題）', 'TOCFL 模擬四選一單選題＋段落主旨判斷（每軌 4 題）', '讀寫整合：段落摘要填空＋跨文本微寫作任務'].map(function (o) {
+                return '<option' + (state.compType === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+          '</div>' +
+          '<label class="field-label">跨文化任務整合深度</label>' +
+          '<select id="t8-culture">' +
+            ['結合臺灣在地文化脈絡＋去刻板印象母國對比提問', '強調實際社交語用禮貌（拒絕／請求／致謝差異）', '專注閱讀理解改寫（精簡附 1 題文化延伸思考）'].map(function (o) {
+              return '<option' + (state.cultureDepth === o ? ' selected' : '') + '>' + o + '</option>';
+            }).join('') +
+          '</select>' +
+        '</details>' +
+        '<div id="t8-prompt-slot"></div>' +
       '</div>';
 
     bindEvents(wordBank);
@@ -157,12 +208,16 @@
         var pop = document.createElement('div');
         pop.id = 't8-cloze-pop';
         pop.className = 'cloze-popover';
-        pop.style.left = Math.min(rect.left, window.innerWidth - 290) + 'px';
-        pop.style.top = (rect.bottom + 6) + 'px';
         pop.innerHTML = wordBank.map(function (w) {
           return '<button type="button" class="btn btn-xs' + (state.answers[idx] === w ? ' btn-primary' : '') + '" data-pick-w="' + YJ.escapeHtml(w) + '">' + YJ.escapeHtml(w) + '</button>';
         }).join('') + '<button type="button" class="btn btn-xs btn-ghost" data-pick-w="">清除</button>';
         document.body.appendChild(pop);
+        var popW = pop.offsetWidth || 260;
+        var popH = pop.offsetHeight || 90;
+        var left = Math.max(10, Math.min(rect.left, window.innerWidth - popW - 10));
+        var top = (rect.bottom + popH + 12 > window.innerHeight) ? Math.max(10, rect.top - popH - 6) : (rect.bottom + 6);
+        pop.style.left = left + 'px';
+        pop.style.top = top + 'px';
 
         pop.querySelectorAll('[data-pick-w]').forEach(function (optBtn) {
           optBtn.addEventListener('click', function () {
@@ -209,7 +264,16 @@
       state.printKey = true; render(); setTimeout(function () { window.print(); }, 100);
     });
 
-    YJ.renderPromptActionBar('t8-prompt-bar', '三軌分級閱讀改寫與理解命題 AI 提示詞', buildLevelPrompt);
+    ['t8-diff', 't8-comp', 't8-culture'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', function () {
+        state.diffMode = document.getElementById('t8-diff').value;
+        state.compType = document.getElementById('t8-comp').value;
+        state.cultureDepth = document.getElementById('t8-culture').value;
+      });
+    });
+
+    YJ.registerPrompt('三軌分級閱讀改寫與理解命題 AI 提示詞', buildLevelPrompt, 't8-prompt-slot');
   }
 
   document.addEventListener('DOMContentLoaded', function () {

@@ -647,29 +647,64 @@
 
   var latestRawPrompt = '';
   var activePromptConfig = { title: '✨ AI 提示詞預覽', getPrompt: null };
+  var promptIntroPlayed = false;
 
-  function registerPrompt(title, getPromptFn) {
+  function registerPrompt(title, getPromptFn, containerOrId) {
     activePromptConfig.title = title || '✨ AI 提示詞預覽';
     activePromptConfig.getPrompt = typeof getPromptFn === 'function' ? getPromptFn : null;
     if (typeof document === 'undefined' || !activePromptConfig.getPrompt) return;
 
-    if (!document.getElementById('yj-floating-prompt')) {
-      var wrap = document.createElement('div');
-      wrap.innerHTML = '' +
-        '<div class="floating-prompt-dock no-print" id="yj-floating-prompt" role="region" aria-label="AI 提示詞快捷列">' +
+    var slot = containerOrId
+      ? (typeof containerOrId === 'string' ? document.getElementById(containerOrId) : containerOrId)
+      : document.querySelector('.page-header > div:last-child');
+    if (!slot) return;
+
+    var showIntro = !promptIntroPlayed;
+    promptIntroPlayed = true;
+
+    if (containerOrId) {
+      slot.className = 'card-prompt-footer no-print';
+      slot.innerHTML = '' +
+        '<span class="small muted">💡 調整上方參數後，即可產生對應 AI 提示詞</span>' +
+        '<div class="prompt-hero-cta' + (showIntro ? ' intro-animate' : '') + '" id="yj-card-prompt" role="region" aria-label="AI 提示詞快捷列">' +
+          (showIntro ? '<div class="fp-hint-bubble" id="yj-fp-hint" aria-hidden="true">✨ 設好上方參數點此生成</div>' : '') +
           '<button type="button" class="fp-main" id="yj-fp-open">✨ 生成 AI 提示詞</button>' +
           '<span class="fp-sep" aria-hidden="true"></span>' +
           '<button type="button" class="fp-copy" id="yj-fp-copy" title="一鍵複製 AI 提示詞">📋 複製</button>' +
         '</div>';
-      document.body.appendChild(wrap.firstChild);
+    } else if (!document.getElementById('yj-card-prompt')) {
+      var wrap = document.createElement('div');
+      wrap.innerHTML = '' +
+        '<div class="prompt-hero-cta' + (showIntro ? ' intro-animate' : '') + ' no-print" id="yj-card-prompt" role="region" aria-label="AI 提示詞快捷列">' +
+          (showIntro ? '<div class="fp-hint-bubble" id="yj-fp-hint" aria-hidden="true">✨ 設好上方參數點此生成</div>' : '') +
+          '<button type="button" class="fp-main" id="yj-fp-open">✨ 生成 AI 提示詞</button>' +
+          '<span class="fp-sep" aria-hidden="true"></span>' +
+          '<button type="button" class="fp-copy" id="yj-fp-copy" title="一鍵複製 AI 提示詞">📋 複製</button>' +
+        '</div>';
+      slot.insertBefore(wrap.firstChild, slot.firstChild);
+    }
 
-      document.getElementById('yj-fp-open').addEventListener('click', function () {
+    var dock = document.getElementById('yj-card-prompt');
+    var hint = document.getElementById('yj-fp-hint');
+    if (dock && hint) {
+      var hideHint = function () {
+        if (!hint.classList.contains('hide')) hint.classList.add('hide');
+      };
+      setTimeout(hideHint, 5200);
+      dock.addEventListener('mouseenter', hideHint, { once: true });
+      dock.addEventListener('click', hideHint, { once: true });
+    }
+
+    var openBtn = document.getElementById('yj-fp-open');
+    var fpCopyBtn = document.getElementById('yj-fp-copy');
+    if (openBtn) {
+      openBtn.addEventListener('click', function () {
         if (activePromptConfig.getPrompt) {
           openPromptModal(activePromptConfig.title, activePromptConfig.getPrompt());
         }
       });
-
-      var fpCopyBtn = document.getElementById('yj-fp-copy');
+    }
+    if (fpCopyBtn) {
       fpCopyBtn.addEventListener('click', function () {
         if (!activePromptConfig.getPrompt) return;
         copyText(activePromptConfig.getPrompt(), 'AI 提示詞').then(function () {
@@ -690,7 +725,10 @@
       '<div class="modal-backdrop" id="yj-prompt-modal" aria-hidden="true">' +
         '<div class="modal-dialog">' +
           '<div class="card-head">' +
-            '<h3 class="card-title" id="yj-pm-title">✨ AI 提示詞預覽</h3>' +
+            '<div>' +
+              '<h3 class="card-title" id="yj-pm-title">✨ AI 提示詞預覽</h3>' +
+              '<span class="small muted" id="yj-pm-meta"></span>' +
+            '</div>' +
             '<button type="button" class="btn btn-ghost btn-sm" id="yj-pm-close">✕ 關閉</button>' +
           '</div>' +
           '<div class="prompt-doc" id="yj-pm-body"></div>' +
@@ -741,6 +779,8 @@
     if (!modal) return;
     latestRawPrompt = String(promptText || '');
     document.getElementById('yj-pm-title').textContent = title || '✨ AI 提示詞預覽';
+    var metaEl = document.getElementById('yj-pm-meta');
+    if (metaEl) metaEl.textContent = '約 ' + latestRawPrompt.length + ' 字 · 結構化 TCSL 專業指令';
     document.getElementById('yj-pm-body').innerHTML = renderStyledPromptHtml(latestRawPrompt);
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
@@ -806,6 +846,18 @@
 
     document.body.appendChild(leftBtn);
     document.body.appendChild(rightBtn);
+
+    var mainSheet = document.querySelector('.main-sheet');
+    if (mainSheet && !document.getElementById('yj-mobile-pager')) {
+      var mNav = document.createElement('nav');
+      mNav.className = 'mobile-tool-pager no-print';
+      mNav.id = 'yj-mobile-pager';
+      mNav.setAttribute('aria-label', '切換工具');
+      mNav.innerHTML = '' +
+        '<a class="btn btn-sm btn-soft" href="' + prevTarget.href + '">← ' + escapeHtml(prevTarget.label) + '</a>' +
+        '<a class="btn btn-sm btn-primary" href="' + nextTarget.href + '">' + escapeHtml(nextTarget.label) + ' →</a>';
+      mainSheet.appendChild(mNav);
+    }
   }
 
   function initVisualPolish() {
@@ -925,7 +977,7 @@
             '<span class="brand-dot">語</span><span>語境工坊</span>' +
           '</a>' +
           '<div class="nav-actions">' +
-            (activeToolId !== 'index' ? '<a class="btn btn-sm btn-soft" href="index.html">🏠 首頁</a>' : '') +
+            (activeToolId !== 'index' ? '<a class="btn btn-sm btn-soft nav-home-btn" href="index.html">🏠 首頁</a>' : '') +
             '<button type="button" class="lesson-pill" id="yj-open-lesson-modal" title="切換或貼上課文">' +
               '<span>📖</span>' +
               '<strong id="yj-nav-lesson-name">' + escapeHtml(st.title) + '</strong>' +
@@ -998,6 +1050,88 @@
     updateNavAndSyncBar();
   }
 
+  function renderLessonContextCard(containerOrId, opts) {
+    if (typeof document === 'undefined') return;
+    var el = typeof containerOrId === 'string' ? document.getElementById(containerOrId) : containerOrId;
+    if (!el) return;
+    var options = opts || {};
+    var lesson = getActiveLessonDetail();
+    var lessons = global.YJ_LESSONS || {};
+
+    var presetBtns = Object.keys(lessons).map(function (id) {
+      var l = lessons[id];
+      var active = lesson.mode === 'preset' && lesson.presetId === id;
+      return '<button type="button" class="nav-chip' + (active ? ' active' : '') + '" data-ctx-preset="' + escapeHtml(id) + '">' +
+        escapeHtml(l.title.split('（')[0]) +
+      '</button>';
+    }).join('');
+
+    var hlList = (options.highlightWords || []).map(function (w) { return String(w || '').trim(); }).filter(Boolean);
+    var seenHl = {};
+    hlList = hlList.filter(function (w) { if (seenHl[w]) return false; seenHl[w] = true; return true; })
+      .sort(function (a, b) { return b.length - a.length; }).slice(0, 20);
+
+    var formattedText = escapeHtml(lesson.text);
+    if (hlList.length) {
+      var escRe = hlList.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+      var re = new RegExp('(' + escRe.join('|') + ')', 'g');
+      var parts = String(lesson.text || '').split(re);
+      formattedText = parts.map(function (p, i) {
+        return (i % 2 === 1) ? ('<mark class="ctx-hl">' + escapeHtml(p) + '</mark>') : escapeHtml(p);
+      }).join('');
+    }
+
+    el.className = 'card lesson-ctx-card' + (options.noPrint ? ' no-print' : '');
+    el.innerHTML = '' +
+      '<div class="card-head">' +
+        '<div>' +
+          '<h2 class="card-title">📖 課文全文對照：〈' + escapeHtml(lesson.title) + '〉</h2>' +
+          '<span class="small muted">目標基準：TBCL 第 ' + escapeHtml(String(lesson.targetLevel || 2)) + ' 級 · 點選上方切換鈕可全域同步所有工具</span>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button type="button" class="btn btn-sm btn-amber" data-ctx-speak>🔊 朗讀課文</button>' +
+          '<button type="button" class="btn btn-sm btn-soft" data-ctx-edit>✏️ 貼上自訂課文</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' + presetBtns + '</div>' +
+      '<div class="lesson-ctx-text">' + formattedText + '</div>';
+
+    var reading = false;
+    var speakBtn = el.querySelector('[data-ctx-speak]');
+    if (speakBtn) {
+      speakBtn.addEventListener('click', function () {
+        if (reading) {
+          stopSpeak();
+          reading = false;
+          speakBtn.textContent = '🔊 朗讀課文';
+          return;
+        }
+        var lines = String(lesson.text || '').split(/\n+/).filter(Boolean);
+        reading = true;
+        speakBtn.textContent = '⏹ 停止朗讀';
+        speakAll(lines, 0.95, {
+          onEnd: function () {
+            reading = false;
+            speakBtn.textContent = '🔊 朗讀課文';
+          }
+        });
+      });
+    }
+
+    var editBtn = el.querySelector('[data-ctx-edit]');
+    if (editBtn) editBtn.addEventListener('click', openLessonModal);
+
+    el.querySelectorAll('[data-ctx-preset]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        stopSpeak();
+        var next = loadPresetLesson(b.getAttribute('data-ctx-preset'));
+        updateNavAndSyncBar();
+        showToast('已全域切換課文：' + next.title, 'ok');
+        if (typeof options.onSwitch === 'function') options.onSwitch(next);
+      });
+    });
+  }
+
   global.YJ = {
     TOOLS_META: TOOLS_META,
     escapeHtml: escapeHtml,
@@ -1030,6 +1164,7 @@
     renderPromptActionBar: renderPromptActionBar,
     initShell: initShell,
     openLessonModal: openLessonModal,
-    updateNavAndSyncBar: updateNavAndSyncBar
+    updateNavAndSyncBar: updateNavAndSyncBar,
+    renderLessonContextCard: renderLessonContextCard
   };
 })(typeof window !== 'undefined' ? window : globalThis);

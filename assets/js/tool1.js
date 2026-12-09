@@ -13,8 +13,12 @@
     defMode: 'simple', // simple | raw
     oovTip: '',
     l1: '跨國混班（英語輔助）',
-    method: '情境導入＋詞彙搭配',
-    format: 'Gamma.app 逐頁簡報大綱'
+    method: '情境導入＋詞彙搭配（Lexical Approach）',
+    format: 'Gamma.app 逐頁簡報大綱（含排版視覺指示）',
+    duration: '50 分鐘（標準單節課）',
+    scaffold: '繁體漢字＋漢語拼音＋簡短英文關鍵詞',
+    quizType: '4 題生活情境選詞填空＋2 題師生口語問答',
+    strictOov: true
   };
 
   function syncFromLesson() {
@@ -37,28 +41,51 @@
   function buildPrompt() {
     var lesson = YJ.getActiveLessonDetail();
     var picked = getPickedVocab();
+    var cefrMap = { 1: 'CEFR A1（入門基礎）', 2: 'CEFR A2（初級進階）', 3: 'CEFR B1（中級進階）', 4: 'CEFR B2+（中高級流利）' };
     var levelLabel = 'TBCL 第 ' + state.level + ' 級';
+    var cefrLabel = cefrMap[state.level] || 'CEFR A2–B1';
     var wordsLines = picked.map(function (v, i) {
-      return (i + 1) + '. ' + v.word + '（' + (v.pinyin || YJ.lookupWordPinyin(v.word)) + '｜' + (v.pos || '詞彙') + '）';
+      var extra = [v.en, v.simpleDef].filter(Boolean).join(' — ');
+      return (i + 1) + '. **' + v.word + '**（' + (v.pinyin || YJ.lookupWordPinyin(v.word)) + '｜' + (v.pos || '詞彙') + '）' + (extra ? '：' + extra : '');
     }).join('\n');
 
     return [
-      '你是一位資深臺灣對外華語（TCSL）教材與簡報設計師。',
+      '你是一位擁有 10 年以上經驗的臺灣對外華語（TCSL）教材研發總監與簡報架構師，專精第二語言習得（SLA）、i+1 可理解輸入控制與多模態教學簡報設計。',
       '',
-      '【教學資訊】',
-      '- 單元課文：' + lesson.title,
-      '- 學生程度：' + levelLabel,
-      '- 母語背景：' + state.l1,
+      '【教學任務與學習者檔案】',
+      '- 基準單元：《' + lesson.title + '》',
+      '- 學生程度：**' + levelLabel + '**（約當 ' + cefrLabel + '）',
+      '- 學習者母語背景：' + state.l1,
       '- 教學取向：' + state.method,
-      '- 輸出格式：' + state.format,
+      '- 授課時間規劃：' + state.duration,
+      '- 投影片語言支架：' + state.scaffold,
+      '- 輸出形式：' + state.format,
       '',
-      '【目標生詞（共 ' + picked.length + ' 詞）】',
+      '【基準課文語境（供例句與情境延伸對齊）】',
+      '"""',
+      lesson.text,
+      '"""',
+      '',
+      '【本課目標生詞清單（共 ' + picked.length + ' 詞）】',
       wordsLines,
       '',
-      '【簡報製作規範】',
-      '1. 超綱詞控制：所有給學生看的「釋義」與「例句」必須限制在【不高於 ' + levelLabel + '】詞彙內，不可出現艱深書面語。',
-      '2. 每頁必備欄位：繁體漢字＋漢語拼音＋詞性、白話釋義、臺灣生活情境例句、1 句師生互動提問、版面視覺配圖建議。',
-      '3. 全面使用臺灣繁體中文與臺灣慣用語，最後附 4 題課堂快問快答。'
+      '【逐頁簡報結構藍圖（請逐頁用 `---` 分隔）】',
+      '1. **第 1 頁｜暖身與情境導入頁**：設計 1 張貼近臺灣生活的視覺情境描述＋3 句啟動先備知識的熱身提問（Warm-up Questions），讓學生先說再看詞。',
+      '2. **核心生詞教學頁（每詞獨立 1 頁，共 ' + picked.length + ' 頁）**：每頁須完整呈現以下 6 個教學模組：',
+      '- 詞頭資訊：依「' + state.scaffold + '」規格標示詞彙與詞性。',
+      '- 學生友善釋義：用淺白生活詞彙寫出 1 句核心意思，避免抽象辭典定義。',
+      '- 高頻詞彙搭配（Collocations）：列出 2–3 組最常連用的搭配（如「動詞＋此詞」或「此詞＋名詞」），並標示常見不當搭配提醒。',
+      '- 臺灣生活情境例句：提供 2 句自然對話式例句（第 1 句貼近本課課文、第 2 句遷移至校園／超商／租屋／交通真實場景）。',
+      '- 母語盲點與近義辨析：針對「' + state.l1 + '」說明 1 個易錯點或與相近詞的使用界線。',
+      '- 課堂微互動（CCQ 概念查核提問）＋投影片配圖建議：1 句讓學生能立刻舉手回答的檢核問題，以及建議擺放的圖片畫面描述。',
+      '3. **語義群組總複習與產出頁**：依語意或功能將本課 ' + picked.length + ' 詞分組（並附 1 頁雙人 2 分鐘口語小任務，要求至少串用 3 個目標生詞）。',
+      '4. **隨堂評量與教師解答頁**：依「' + state.quizType + '」產出練習題，最後另起一頁列出完整教師解答與錯題講解提示。',
+      '',
+      '【語言控管與品質自檢規範】',
+      '- **超綱詞控制**：' + (state.strictOov ? '嚴格執行 i+1 控管！所有「給學生看的釋義、例句與練習題幹」用詞不可高於【' + levelLabel + '】，禁止艱深書面語或成語。' : '以【' + levelLabel + '】為基準，若遇少量高一級關鍵詞請在教師備註加注白話替換。'),
+      '- **在地化用語規範**：全面使用**臺灣繁體中文**與臺灣日常用語（如「公車、捷運、便當、超商、計程車、影印、垃圾桶」），勿混用大陸用語或簡體字。',
+      '- **講者備忘錄（Speaker Notes）**：每頁末加上 2 句給老師的「課堂帶領話術與節奏時間分配」。',
+      '- 輸出最後請附【教師快速檢查表】，確認無超綱詞、例句語調自然且時間可於「' + state.duration + '」內完成。'
     ].join('\n');
   }
 
@@ -108,28 +135,45 @@
           '<input type="text" id="t1-add-word" placeholder="快速新增補充生詞（如：高鐵、悠遊卡）">' +
           '<button type="button" class="btn btn-soft btn-sm" id="t1-add-btn" style="white-space:nowrap">＋ 加入生詞</button>' +
         '</div>' +
-        '<div id="t1-prompt-bar"></div>' +
         '<details class="adv-drawer">' +
-          '<summary>進階簡報設定（母語背景、教學法、平台格式） ▾</summary>' +
+          '<summary>⚙️ 進階簡報設定（母語背景、教學取向、支架、時長與評量） ▾</summary>' +
           '<div class="row-2">' +
-            '<div><label class="field-label">學習者母語</label><select id="t1-l1">' +
-              ['跨國混班（英語輔助）', '日語母語者', '韓語母語者', '越南語母語者', '純華語直接法'].map(function (o) {
+            '<div><label class="field-label">學習者母語背景</label><select id="t1-l1">' +
+              ['跨國混班（英語輔助）', '日語母語者', '韓語母語者', '越南語母語者', '歐美英語母語者', '純華語直接法'].map(function (o) {
                 return '<option' + (state.l1 === o ? ' selected' : '') + '>' + o + '</option>';
               }).join('') +
             '</select></div>' +
             '<div><label class="field-label">教學取向</label><select id="t1-method">' +
-              ['情境導入＋詞彙搭配', '構詞語素拆解（以舊帶新）', '任務型問答導入'].map(function (o) {
+              ['情境導入＋詞彙搭配（Lexical Approach）', '構詞語素拆解（以舊帶新）', '任務型問答導入（TBLT）', '直接法（全中文情境推論）'].map(function (o) {
                 return '<option' + (state.method === o ? ' selected' : '') + '>' + o + '</option>';
               }).join('') +
             '</select></div>' +
+            '<div><label class="field-label">課堂時間規格</label><select id="t1-duration">' +
+              ['25 分鐘（生詞精講微課）', '50 分鐘（標準單節課）', '90 分鐘（生詞＋任務輸出連堂）'].map(function (o) {
+                return '<option' + (state.duration === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">簡報注音／拼音支架</label><select id="t1-scaffold">' +
+              ['繁體漢字＋漢語拼音＋簡短英文關鍵詞', '繁體漢字＋漢語拼音＋注音符號', '僅繁體漢字＋漢語拼音（全中文環境）', '僅繁體漢字（進階去拼音練習）'].map(function (o) {
+                return '<option' + (state.scaffold === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">課堂測驗題型</label><select id="t1-quiz-type">' +
+              ['4 題生活情境選詞填空＋2 題師生口語問答', '配對連線題＋3 題造句接龍', '看圖搶答遊戲（Kahoot / Quizizz 形式）'].map(function (o) {
+                return '<option' + (state.quizType === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">目標簡報格式</label><select id="t1-format">' +
+              ['Gamma.app 逐頁簡報大綱（含排版視覺指示）', 'Canva / Google Slides 逐頁分區文案', 'PowerPoint 投影片講稿＋動畫建議'].map(function (o) {
+                return '<option' + (state.format === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
           '</div>' +
-          '<label class="field-label">目標簡報格式</label>' +
-          '<select id="t1-format">' +
-            ['Gamma.app 逐頁簡報大綱', 'Canva / Google Slides 逐頁文案', 'PowerPoint 投影片結構'].map(function (o) {
-              return '<option' + (state.format === o ? ' selected' : '') + '>' + o + '</option>';
-            }).join('') +
-          '</select>' +
+          '<label style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:var(--ink-2)">' +
+            '<input type="checkbox" id="t1-strict-oov"' + (state.strictOov ? ' checked' : '') + '> 嚴格執行 i+1 超綱詞控制（所有學生版釋義與例句皆不可超綱）' +
+          '</label>' +
         '</details>' +
+        '<div id="t1-prompt-slot"></div>' +
       '</div>' +
 
       '<div class="teach-stage">' +
@@ -172,7 +216,9 @@
           (state.oovTip ? '<div class="oov-tooltip">' + state.oovTip + '</div>' : '') +
           '<button type="button" class="speak-pill speak-pill-white" id="t1-speak-ex" style="margin-top:6px">🔊 朗讀例句</button>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+
+      '<div id="t1-lesson-ctx"></div>';
 
     bindEvents(picked, cur);
   }
@@ -239,16 +285,24 @@
       });
     });
 
-    ['t1-l1', 't1-method', 't1-format'].forEach(function (id) {
+    ['t1-l1', 't1-method', 't1-duration', 't1-scaffold', 't1-quiz-type', 't1-format', 't1-strict-oov'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener('change', function () {
         state.l1 = document.getElementById('t1-l1').value;
         state.method = document.getElementById('t1-method').value;
+        state.duration = document.getElementById('t1-duration').value;
+        state.scaffold = document.getElementById('t1-scaffold').value;
+        state.quizType = document.getElementById('t1-quiz-type').value;
         state.format = document.getElementById('t1-format').value;
+        state.strictOov = document.getElementById('t1-strict-oov').checked;
       });
     });
 
-    YJ.renderPromptActionBar('t1-prompt-bar', '生詞簡報製作 AI 提示詞', buildPrompt);
+    YJ.registerPrompt('生詞簡報製作 AI 提示詞', buildPrompt, 't1-prompt-slot');
+    YJ.renderLessonContextCard('t1-lesson-ctx', {
+      highlightWords: picked.map(function (v) { return v.word; }),
+      onSwitch: function () { syncFromLesson(); render(); }
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

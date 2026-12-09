@@ -8,7 +8,10 @@
     chars: [],
     activeChar: '計',
     writer: null,
-    quizStatus: '點擊「✍️ 手寫測驗」即可直接在田字格練習筆順'
+    quizStatus: '點擊「✍️ 手寫測驗」即可直接在田字格練習筆順',
+    learnerBg: '非漢字文化圈初學者（強調圖像與部件聯想）',
+    outputMode: '字源圖像故事＋部件家族＋形近字辨析口訣',
+    includeErrors: '包含外籍生常見錯筆診斷與筆順空間提醒'
   };
 
   function extractChars() {
@@ -70,7 +73,31 @@
     var sheetChars = state.chars.slice(0, 8);
 
     function getPromptText() {
-      return '請為漢字「' + meta.char + '」（拼音：' + meta.pinyin + '｜部首：' + meta.radical + '｜結構：' + meta.structure + '｜部件：' + meta.components.join(' + ') + '）設計一段 30 秒字源聯想故事與形近字（' + (meta.confusable.join('、') || '相似字') + '）對比記憶法，適合非漢字文化圈學習者。';
+      var confList = meta.confusable.length ? meta.confusable.join('、') : '同部首或外觀相近漢字';
+      return [
+        '你是一位專精對外漢字教學法（TCSL Hanzi Pedagogy）與部件意識訓練（Radical & Component Awareness）的臺灣華語教師。',
+        '',
+        '【目標漢字教學檔案】',
+        '- 課文來源：《' + lesson.title + '》（程度：**TBCL 第 ' + lesson.targetLevel + ' 級**）',
+        '- 目標教學漢字：**' + meta.char + '**（拼音：' + meta.pinyin + '｜總筆畫：' + meta.strokes + ' 畫）',
+        '- 結構與部件：' + meta.structure + '｜部首：「' + meta.radical + '」（' + meta.radicalMeaning + '）｜部件：' + meta.components.join(' ＋ '),
+        '- 形近易混字群：' + confList,
+        '- 本課其餘核心漢字：' + state.chars.slice(0, 12).join('、'),
+        '',
+        '【教學設計參數】',
+        '- 學習者背景：' + state.learnerBg,
+        '- 產出重點模式：' + state.outputMode,
+        '- 錯字預防規格：' + state.includeErrors,
+        '',
+        '【請依序產出以下 5 個教學模組】',
+        '1. **30 秒視覺聯想記憶故事（Storytelling Mnemonic）**：為「' + meta.char + '」設計生動具體、學生立刻記住的圖像故事；若使用趣味聯想法請誠實標註「教學助記法」，若引用說文／甲骨金文字理請標註「真實字源」，不可穿鑿附會。',
+        '2. **部件意識與「以舊帶新」字族**：拆解「' + meta.components.join(' + ') + '」的表義／表音線索，並延伸 3–4 個含有相同部首「' + meta.radical + '」或同聲符的常用基礎字，說明記憶連結。',
+        '3. **形近字精準對比與口訣**：製作「' + meta.char + ' vs ' + confList + '」差異對比表（比畫差異、部首意義差別），附 1 句朗朗上口的分辨口訣。',
+        '4. **書寫診斷與空間提醒**：針對「' + state.includeErrors + '」，指出 L2 學習者寫「' + meta.char + '」時最容易寫錯的筆順轉折或左右／上下比例，提供田字格佔格口訣。',
+        '5. **課堂認寫即測**：列出 4 個以「' + meta.char + '」組成的 TBCL 第 ' + lesson.targetLevel + ' 級以內高頻詞彙＋1 句臺灣生活例句＋2 題「看情境選正確漢字」防錯測驗（含解答）。',
+        '',
+        '【規範】全面使用**臺灣正體字（繁體漢字）**與臺灣教育部標準筆順邏輯說明。'
+      ].join('\n');
     }
 
     root.innerHTML = '' +
@@ -86,7 +113,28 @@
             '<button type="button" class="btn btn-primary btn-sm" id="t6-custom-go">查詢</button>' +
           '</div>' +
         '</div>' +
-        '<div id="t6-prompt-bar"></div>' +
+        '<details class="adv-drawer no-print">' +
+          '<summary>⚙️ 進階漢字提示詞設定（學習者背景、產出形式、錯字診斷） ▾</summary>' +
+          '<div class="row-2">' +
+            '<div><label class="field-label">學習者背景</label><select id="t6-bg">' +
+              ['非漢字文化圈初學者（強調圖像與部件聯想）', '歐美英語學習者（側重幾何結構與空間比例）', '日韓漢字圈學習者（側重正體／日漢字／簡體差異防雷）'].map(function (o) {
+                return '<option' + (state.learnerBg === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">產出重點模式</label><select id="t6-mode">' +
+              ['字源圖像故事＋部件家族＋形近字辨析口訣', '重點加強聲旁形聲系統「以舊帶新」串連', '聚焦課堂 5 分鐘板書講解＋遊戲式認字'].map(function (o) {
+                return '<option' + (state.outputMode === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+          '</div>' +
+          '<label class="field-label">錯字與筆順提醒深度</label>' +
+          '<select id="t6-errors">' +
+            ['包含外籍生常見錯筆診斷與筆順空間提醒', '精簡標示關鍵容易漏寫／多寫的那一筆即可'].map(function (o) {
+              return '<option' + (state.includeErrors === o ? ' selected' : '') + '>' + o + '</option>';
+            }).join('') +
+          '</select>' +
+        '</details>' +
+        '<div id="t6-prompt-slot"></div>' +
       '</div>' +
 
       '<div class="teach-stage no-print">' +
@@ -118,11 +166,13 @@
         '</div>' +
       '</div>' +
 
+      '<div id="t6-lesson-ctx" class="no-print"></div>' +
+
       '<div class="card">' +
         '<div class="card-head no-print">' +
           '<h2 class="card-title">A4 田字格描紅習字帖</h2>' +
-          '<div style="display:flex;gap:8px;align-items:center">' +
-            '<input type="text" id="t6-sheet-chars" value="' + YJ.escapeHtml(sheetChars.join('')) + '" style="width:180px;padding:5px 8px">' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<input type="text" id="t6-sheet-chars" value="' + YJ.escapeHtml(sheetChars.join('')) + '" style="width:180px;max-width:100%;padding:5px 8px">' +
             '<button type="button" class="btn btn-sm" id="t6-upd-sheet">更新</button>' +
             '<button type="button" class="btn btn-primary btn-sm" id="t6-print">🖨️ 列印 A4 習字帖</button>' +
           '</div>' +
@@ -187,7 +237,21 @@
       renderSheet(document.getElementById('t6-sheet-chars').value);
       setTimeout(function () { window.print(); }, 100);
     });
-    YJ.renderPromptActionBar('t6-prompt-bar', '漢字字源故事與聯想記憶 AI 提示詞', getPromptText);
+    ['t6-bg', 't6-mode', 't6-errors'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', function () {
+        state.learnerBg = document.getElementById('t6-bg').value;
+        state.outputMode = document.getElementById('t6-mode').value;
+        state.includeErrors = document.getElementById('t6-errors').value;
+      });
+    });
+
+    YJ.registerPrompt('漢字字源故事與聯想記憶 AI 提示詞', getPromptText, 't6-prompt-slot');
+    YJ.renderLessonContextCard('t6-lesson-ctx', {
+      highlightWords: [state.activeChar],
+      noPrint: true,
+      onSwitch: function () { extractChars(); render(); }
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

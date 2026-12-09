@@ -54,7 +54,10 @@
     hideTones: false,
     isReadingAll: false,
     readingIdx: -1,
-    l1: 'en'
+    l1: 'en',
+    focus: '四聲對比＋連讀變調（三聲／一／不）節奏訓練',
+    activity: '聽辨畫調＋影子跟讀（Shadowing）＋繞口令挑戰',
+    explainLang: '淺白中文＋對應母語發音器官比喻'
   };
 
   function syncFromLesson() {
@@ -124,7 +127,7 @@
       }).join('');
 
       return '<div class="tone-sentence-row' + (state.readingIdx === sIdx ? ' active-reading' : '') + '">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">' +
           '<span class="small" style="font-weight:700;color:var(--primary-dark)">第 ' + (sIdx + 1) + ' 句：' + YJ.escapeHtml(sent) + '</span>' +
           '<button type="button" class="btn btn-xs btn-soft" data-say-sent="' + sIdx + '">🔊 念這句</button>' +
         '</div>' +
@@ -132,8 +135,46 @@
       '</div>';
     }).join('');
 
+    var sandhiHits = [];
+    var sandhiSeen = {};
+    allAnalyzed.forEach(function (c) {
+      if (c.isCjk && c.sandhiRule) {
+        var key = c.char + '(' + c.baseTone + '→' + c.actualTone + ')';
+        if (!sandhiSeen[key]) { sandhiSeen[key] = true; sandhiHits.push(key); }
+      }
+    });
+
     function getPromptText() {
-      return '你是一位華語正音教練，對象為「' + l1Obj.name + '」。請針對課文：\n「' + state.fullText + '」\n設計 5 組最小對立組 (Minimal Pairs) 練習與連讀變調節奏提醒，改善「' + l1Obj.tip + '」。';
+      var lesson = YJ.getActiveLessonDetail();
+      var trapText = traps.length ? traps.map(function (t) { return t.label; }).join('；') : '四聲調域與輕重音節奏對比';
+      var sandhiText = sandhiHits.length ? sandhiHits.join('、') : '一般四聲連讀與句尾輕聲控制';
+      return [
+        '你是一位擁有語言學與語音矯正專業的臺灣華語正音教練（TCSL Pronunciation & Tone Coach），擅長以五度標調法（1–5 調值）與母語遷移對比診斷解決發音瓶頸。',
+        '',
+        '【學習者語音診斷檔案】',
+        '- 基準課文：《' + lesson.title + '》（程度：**TBCL 第 ' + lesson.targetLevel + ' 級**）',
+        '- 學習者母語對象：**' + l1Obj.name + '**',
+        '- 核心母語遷移盲點：' + l1Obj.tip,
+        '- 本篇自動偵測之音素難點：' + trapText,
+        '- 本篇偵測之實際變調字詞：' + sandhiText,
+        '- 訓練重點取向：' + state.focus,
+        '- 課堂帶練形式：' + state.activity,
+        '- 講解語言風格：' + state.explainLang,
+        '',
+        '【待診斷與標註的課文／句子原文】',
+        '"""',
+        state.fullText,
+        '"""',
+        '',
+        '【請依序產出以下 5 個正音教學模組】',
+        '1. **母語負遷移診斷摘要**：針對「' + l1Obj.name + '」，解釋為什麼會把上述音素／聲調念偏（用學習者聽得懂的「' + state.explainLang + '」說明舌位、送氣或聲帶鬆緊動作）。',
+        '2. **6 組最小對立組（Minimal Pairs）實戰清單**：從課文常見音節延伸，每組列出【A 詞（漢字＋拼音＋五度調值＋詞義） vs B 詞（漢字＋拼音＋五度調值＋詞義）】，讓學生一念錯就會改變意思而產生印象。',
+        '3. **物理手勢與視覺化矯正口訣**：為最容易混淆的 2 個聲調／音素設計「手勢比劃方向」或「物理口腔感知小技巧」（例如手掌置口前測氣流、下巴壓低觸摸咽喉等）。',
+        '4. **課文「節奏停連＋變調＋重音」教師領讀標註稿**：重寫上方原文，用 `/` 標出合理意群斷句、粗體標示句重音，並明確標出三聲連讀、「一／不」變調的實際讀音。',
+        '5. **10 分鐘微訓練流程與學生錄音自評表**：依「' + state.activity + '」設計帶練步驟，並附 4 項學生課後錄音複習的自我檢查指標（如「句尾第 4 聲有沒有乾淨降下去」）。',
+        '',
+        '【規範】全面使用**臺灣繁體中文**、臺灣標準國語讀音（如不預設過度捲舌兒化韻，輕聲依臺灣日常語感處理）。'
+      ].join('\n');
     }
 
     root.innerHTML = '' +
@@ -171,7 +212,28 @@
         '</div>' +
         '<p class="small" style="margin:4px 0"><strong>聲調提醒：</strong>' + YJ.escapeHtml(l1Obj.tip) + '</p>' +
         '<p class="small muted" style="margin:0"><strong>命中音素難點：</strong>' + (traps.length ? traps.map(function (t) { return t.label; }).join('；') : '無特別艱難音素') + '</p>' +
-        '<div id="t7-prompt-bar"></div>' +
+        '<details class="adv-drawer">' +
+          '<summary>⚙️ 進階正音提示詞設定（訓練重點、課堂活動、講解方式） ▾</summary>' +
+          '<div class="row-2">' +
+            '<div><label class="field-label">訓練重點取向</label><select id="t7-focus">' +
+              ['四聲對比＋連讀變調（三聲／一／不）節奏訓練', '重點突破聲母與韻母發音部位（j/q/x、zh/ch/sh、ü）', '加強語調起伏、停連斷句與自然說話節奏'].map(function (o) {
+                return '<option' + (state.focus === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">課堂帶練活動</label><select id="t7-activity">' +
+              ['聽辨畫調＋影子跟讀（Shadowing）＋繞口令挑戰', '雙人聽音辨義互測（Minimal Pair Bingo）', 'AI 課後三分鐘錄音打卡任務單'].map(function (o) {
+                return '<option' + (state.activity === o ? ' selected' : '') + '>' + o + '</option>';
+              }).join('') +
+            '</select></div>' +
+          '</div>' +
+          '<label class="field-label">發音講解風格</label>' +
+          '<select id="t7-explain">' +
+            ['淺白中文＋對應母語發音器官比喻', '純中文視覺手勢口訣（適合完全沉浸式課堂）', '雙語對照口腔剖面描述（繁體中文＋英文輔助）'].map(function (o) {
+              return '<option' + (state.explainLang === o ? ' selected' : '') + '>' + o + '</option>';
+            }).join('') +
+          '</select>' +
+        '</details>' +
+        '<div id="t7-prompt-slot"></div>' +
       '</div>' +
 
       '<div id="t7-sentences-wrap">' + rowsHtml + '</div>';
@@ -241,7 +303,16 @@
       render();
     });
 
-    YJ.renderPromptActionBar('t7-prompt-bar', 'L1 正音與最小對立組訓練 AI 提示詞', getPromptText);
+    ['t7-focus', 't7-activity', 't7-explain'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', function () {
+        state.focus = document.getElementById('t7-focus').value;
+        state.activity = document.getElementById('t7-activity').value;
+        state.explainLang = document.getElementById('t7-explain').value;
+      });
+    });
+
+    YJ.registerPrompt('L1 正音與最小對立組訓練 AI 提示詞', getPromptText, 't7-prompt-slot');
   }
 
   document.addEventListener('DOMContentLoaded', function () {
